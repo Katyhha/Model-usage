@@ -236,6 +236,13 @@ ls "$MODEL_DIR"
 ## Step 6. Put the scans in `input_raw/`
 
 ### ICM
+for the meeting with 1 patient:
+```bash
+cd /network/iss/home/ekaterina.ivanova/mrgfus-nnunet-predict
+rm -f input_raw/* input_brain/* input/*      # clear previous runs
+cp /network/iss/cenir/analyse/irm/studies/INSIGHTEC/DIFF_long/CEM43/AllT2/ALFi_T2ax.nii.gz input_raw/
+ls input_raw | wc -l          # 
+```
 ```bash
 cd /network/iss/home/ekaterina.ivanova/mrgfus-nnunet-predict
 cp /network/iss/cenir/analyse/irm/studies/INSIGHTEC/DIFF_long/CEM43/AllT2/*_T2ax.nii.gz input_raw/
@@ -266,7 +273,7 @@ dcm2niix -z y -f P01_T2ax -o input_raw/ <patient_dicom_folder>
 
 ### ICM
 (I run this on the workstation, because the CPU queue on the cluster was pending for hours):
-This is probably the step we will stop at, because it will take more time than our meeting
+With one scan this takes about 1 minute, so we can do it during the meeting.
 ```bash
 cd /network/iss/home/ekaterina.ivanova/mrgfus-nnunet-predict
 source env.sh
@@ -527,7 +534,7 @@ dcm2niix -z y -f P01_T2ax -o input_raw/ <patient_dicom_folder>
 ### ICM
 ```bash
 python scripts/prepare_prediction_inputs.py --in-dir "$BRAIN_DIR" --out-dir "$INPUT_DIR"
-ls input | wc -l              # 105, files named like ALFi_0000.nii.gz
+ls input                      # ALFi_0000.nii.gz
 ```
 
 ### Outside ICM
@@ -612,6 +619,15 @@ If you get `CUDA out of memory`, close other programs using the GPU, or request 
 ## Step 10. Check and save the results
 
 ### ICM
+
+for demo:
+```bash
+cd /network/iss/home/ekaterina.ivanova/mrgfus-nnunet-predict
+ls output/*.nii.gz | wc -l                     # 1
+python -c "import nibabel as nib; print(nib.load('output/ALFi.nii.gz').shape)"   # (448,448,50)
+mkdir -p demo_results && mv output demo_results/output_t2ax
+```
+
 ```bash
 cd /network/iss/home/ekaterina.ivanova/mrgfus-nnunet-predict
 ls output/*.nii.gz | wc -l                                       # 105
@@ -650,6 +666,14 @@ rsync -av <username>@<login-node>:~/mrgfus-nnunet-predict/results_t2ax/ ./result
 ## Step 11. Viewing in ITK-SNAP
 
 ### ICM
+
+for demo:
+```bash
+P=/network/iss/home/ekaterina.ivanova/mrgfus-nnunet-predict
+S=/network/iss/cenir/analyse/irm/studies/INSIGHTEC/DIFF_long/CEM43
+~/Downloads/itksnap-*/bin/itksnap -g $S/AllT2/ALFi_T2ax.nii.gz -s $P/demo_results/output_t2ax/ALFi.nii.gz -l $P/zones_labels.txt &
+```
+
 ```bash
 P=/network/iss/home/ekaterina.ivanova/mrgfus-nnunet-predict
 S=/network/iss/cenir/analyse/irm/studies/INSIGHTEC/DIFF_long/CEM43
