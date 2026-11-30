@@ -181,9 +181,10 @@ grep -n -E "CONDA_SH|FREESURFER_HOME|partition|PARTITION|NNUNET_SRC_DIR" env.sh 
 ```bash
 cd /network/iss/home/ekaterina.ivanova/mrgfus-nnunet-predict
 ls env.sh
-sed -i '' 's/^export MODEL=.*/export MODEL="t2_ax"/' env.sh
-sed -i '' 's/^export DEVICE=.*/export DEVICE="cuda"/' env.sh
-sed -i '' 's/^export CONDA_ENV=.*/export CONDA_ENV="nnunet"/' env.sh
+sed -i.bak \
+  -e 's/^export MODEL=.*/export MODEL="t2_ax"/' \
+  -e 's/^export DEVICE=.*/export DEVICE="cuda"/' \
+  -e 's/^export CONDA_ENV=.*/export CONDA_ENV="voxtell"/' env.sh
 ```
 
 | Setting | What to set |
